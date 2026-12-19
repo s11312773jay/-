@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>個人資料與 BMR / TDEE</h2>
+  <form method="post" class="card">
+    <div>性別：
+      <select name="gender">
+        <option value="female" {% if user.gender == 'female' %}selected{% endif %}>女性</option>
+        <option value="male" {% if user.gender == 'male' %}selected{% endif %}>男性</option>
+      </select>
+    </div>
+    <div>身高 (cm)：<input type="number" step="0.1" name="height_cm" value="{{ user.height_cm }}" required></div>
+    <div>體重 (kg)：<input type="number" step="0.1" name="weight_kg" value="{{ user.weight_kg }}" required></div>
+    <div>年齡：<input type="number" name="age" value="{{ user.age }}" required></div>
+    <div>活動等級：
+      <select name="activity_level">
+        <option value="sedentary" {% if user.activity_level == 'sedentary' %}selected{% endif %}>久坐少動 (1.2)</option>
+        <option value="light" {% if user.activity_level == 'light' %}selected{% endif %}>輕度活動 (1.375)</option>
+        <option value="moderate" {% if user.activity_level == 'moderate' %}selected{% endif %}>中度活動 (1.55)</option>
+        <option value="active" {% if user.activity_level == 'active' %}selected{% endif %}>高度活動 (1.725)</option>
+      </select>
+    </div>
+    <button type="submit">計算並儲存</button>
+  </form>
+  <div class="card">
+    <p>目前 BMR：<strong>{{ user.bmr }}</strong> kcal/天</p>
+    <p>目前 TDEE：<strong>{{ user.tdee }}</strong> kcal/天</p>
+  </div>
+{% endblock %}

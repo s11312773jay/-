@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>熱量與三大營養素計算器</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 960px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        nav {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 10px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 14px;
+            margin-bottom: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border-bottom: 1px solid #eee;
+            padding: 8px;
+            text-align: left;
+        }
+
+        input, select, button {
+            padding: 6px 8px;
+            margin: 4px 0;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        {% if session.get("user_id") %}
+        <a href="/">儀表板</a>
+        <a href="/profile">個人資料 (BMR/TDEE)</a>
+        <a href="/goal">營養目標</a>
+        <a href="/admin">食物資料庫維護</a>
+        <span style="margin-left: auto;">Hi, {{ session.get("username") }}</span>
+        <form method="post" action="/logout" style="display:inline; margin:0;">
+            <button type="submit">登出</button>
+        </form>
+        {% else %}
+        <a href="/login">登入</a>
+        <a href="/register">註冊</a>
+        {% endif %}
+    </nav>
+    {% block content %}{% endblock %}
+</body>
+</html>

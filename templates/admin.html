@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>食物營養資料庫維護</h2>
+  <form method="post" class="card">
+    <input type="text" name="name" placeholder="食物名稱（同名會更新）" required>
+    <input type="number" step="1" name="serving_g" value="100" placeholder="基準克數" required>
+    <input type="number" step="0.1" name="calories" placeholder="熱量 kcal" required>
+    <input type="number" step="0.1" name="protein_g" placeholder="蛋白質 g" required>
+    <input type="number" step="0.1" name="carbs_g" placeholder="總碳水 g" required>
+    <input type="number" step="0.1" name="fiber_g" value="0" placeholder="膳食纖維 g">
+    <input type="number" step="0.1" name="sugar_g" value="0" placeholder="總糖 g">
+    <input type="number" step="0.1" name="fat_g" placeholder="脂肪 g" required>
+    <button type="submit">新增 / 更新</button>
+  </form>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>名稱</th><th>基準</th><th>熱量</th><th>P</th><th>C</th><th>纖維</th><th>糖</th><th>F</th></tr></thead>
+      <tbody>
+        {% for f in foods %}
+        <tr>
+          <td>{{ f.name }}</td><td>{{ f.serving_g }}g</td><td>{{ f.calories }}</td>
+          <td>{{ f.protein_g }}</td><td>{{ f.carbs_g }}</td><td>{{ f.fiber_g }}</td><td>{{ f.sugar_g }}</td><td>{{ f.fat_g }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endblock %}

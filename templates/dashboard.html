@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+  <h2>每日熱量儀表板</h2>
+  <form method="get" action="/">
+    <label>日期：</label>
+    <input type="date" name="date" value="{{ selected_date }}" onchange="this.form.submit()">
+  </form>
+
+  <div class="grid">
+    <div class="card"><strong>目標熱量</strong><div>{{ goal.calorie_target }} kcal</div></div>
+    <div class="card"><strong>已攝取</strong><div>{{ totals.calories }} kcal</div></div>
+    <div class="card"><strong>剩餘額度</strong><div>{{ remaining_kcal }} kcal</div></div>
+    <div class="card"><strong>TDEE 參考</strong><div>{{ profile.tdee }} kcal</div></div>
+  </div>
+
+  <div class="card">
+    <h3>三大營養素拆解（已攝取 / 目標）</h3>
+    <p>
+      蛋白質：{{ totals.protein_g }}g / {{ macro_targets.protein_g }}g ｜
+      總碳水：{{ totals.carbs_g }}g / {{ macro_targets.carbs_g }}g（膳食纖維 {{ totals.fiber_g }}g、糖 {{ totals.sugar_g }}g、淨碳水 {{ totals.net_carbs_g }}g）｜
+      脂肪：{{ totals.fat_g }}g / {{ macro_targets.fat_g }}g
+    </p>
+    <div style="max-width: 300px;">
+      <canvas id="macroChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>新增飲食紀錄（從資料庫帶入）</h3>
+    <form method="post" action="/logs/add">
+      <input type="hidden" name="log_date" value="{{ selected_date }}">
+      <select name="meal_type">
+        <option>早餐</option>
+        <option selected>午餐</option>
+        <option>晚餐</option>
+        <option>點心</option>
+      </select>
+      <select name="food_id">
+        {% for f in foods %}
+          <option value="{{ f.id }}">{{ f.name }} ({{ f.calories }} kcal / {{ f.serving_g }}g)</option>
+        {% endfor %}
+      </select>
+      <input type="number" name="grams" step="1" value="100" min="1" required> g
+      <button type="submit">加入紀錄</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3>當日飲食明細</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>餐別</th><th>餐點</th><th>份量</th><th>熱量</th><th>P / C / F</th><th>淨碳水</th><th>操作</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in logs %}
+        <tr>
+          <td>{{ r.meal_type }}</td>
+          <td>{{ r.food_name }}</td>
+          <td>{{ r.grams }}g</td>
+          <td>{{ r.calories }}</td>
+          <td>{{ r.protein_g }} / {{ r.carbs_g }} / {{ r.fat_g }}</td>
+          <td>{{ r.net_carbs_g }}g</td>
+          <td>
+            <form method="post" action="/logs/{{ r.id }}/delete" style="display:inline;">
+              <button type="submit">刪除</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const ctx = document.getElementById('macroChart');
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['蛋白質 (kcal)', '碳水 (kcal)', '脂肪 (kcal)'],
+        datasets: [{
+          data: [
+            {{ totals.protein_g * 4 }},
+            {{ totals.carbs_g * 4 }},
+            {{ totals.fat_g * 9 }}
+          ]
+        }]
+      }
+    });
+  </script>
+{% endblock %}
